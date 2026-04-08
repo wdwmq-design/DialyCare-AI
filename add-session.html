@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="DialyCare — Log a new dialysis session" />
+  <title>DialyCare — Add Session</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== Reset & Tokens ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-50:  #EFF6FF;
+      --blue-100: #DBEAFE;
+      --blue-200: #BFDBFE;
+      --blue-400: #60A5FA;
+      --blue-500: #3B82F6;
+      --blue-600: #2563EB;
+      --blue-700: #1D4ED8;
+      --white:    #FFFFFF;
+      --gray-50:  #F9FAFB;
+      --gray-100: #F3F4F6;
+      --gray-200: #E5E7EB;
+      --gray-300: #D1D5DB;
+      --gray-400: #9CA3AF;
+      --gray-500: #6B7280;
+      --gray-700: #374151;
+      --gray-800: #1F2937;
+      --gray-900: #111827;
+      --red-500:  #EF4444;
+      --green-500: #22C55E;
+      --green-600: #16A34A;
+
+      --radius:    14px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+      --shadow-md: 0 4px 14px rgba(59,130,246,.10);
+      --shadow-lg: 0 10px 40px rgba(59,130,246,.12);
+      --transition: .25s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(165deg, var(--blue-50) 0%, var(--white) 40%, var(--blue-50) 100%);
+      color: var(--gray-800);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* ===== Background Blobs ===== */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      z-index: 0;
+      filter: blur(80px);
+      opacity: .3;
+      animation: float 14s ease-in-out infinite alternate;
+    }
+    body::before {
+      width: 300px; height: 300px;
+      background: var(--blue-200);
+      top: -80px; right: -60px;
+    }
+    body::after {
+      width: 240px; height: 240px;
+      background: var(--blue-100);
+      bottom: -60px; left: -50px;
+      animation-delay: -7s;
+    }
+    @keyframes float {
+      0%   { transform: translate(0,0) scale(1); }
+      100% { transform: translate(30px,20px) scale(1.08); }
+    }
+
+    /* ===== App Shell ===== */
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 24px 20px 40px;
+      animation: pageIn .5s var(--transition) both;
+    }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Top Bar ===== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .btn-back {
+      width: 42px; height: 42px;
+      border: none;
+      border-radius: 14px;
+      background: var(--white);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+    .btn-back:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+    .btn-back:active { transform: translateY(0); }
+    .btn-back svg {
+      width: 20px; height: 20px;
+      fill: var(--gray-700);
+    }
+
+    .page-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      letter-spacing: -.02em;
+    }
+
+    /* ===== Form Card ===== */
+    .form-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 28px 24px 32px;
+      box-shadow: var(--shadow-lg);
+      animation: cardSlide .5s var(--transition) .1s both;
+    }
+    @keyframes cardSlide {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Section Divider ===== */
+    .section-label {
+      font-size: .7rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 14px;
+      margin-top: 4px;
+    }
+    .divider {
+      height: 1px;
+      background: var(--gray-100);
+      margin: 22px 0;
+    }
+
+    /* ===== Form Group ===== */
+    .form-group {
+      margin-bottom: 18px;
+      animation: fieldIn .45s var(--transition) both;
+    }
+    .form-group:nth-child(1) { animation-delay: .15s; }
+    .form-group:nth-child(2) { animation-delay: .22s; }
+    .form-group:nth-child(3) { animation-delay: .29s; }
+    @keyframes fieldIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    label {
+      display: block;
+      font-size: .76rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+    .input-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px; height: 20px;
+      fill: var(--gray-400);
+      pointer-events: none;
+      transition: fill var(--transition);
+    }
+    .input-unit {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      pointer-events: none;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      height: 56px;
+      padding: 0 56px 0 48px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--gray-800);
+      background: var(--gray-50);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+      -webkit-appearance: none;
+      -moz-appearance: textfield;
+      appearance: none;
+    }
+    input::placeholder { color: var(--gray-400); font-weight: 400; }
+    input:focus {
+      border-color: var(--blue-500);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(59,130,246,.12);
+    }
+    input:focus ~ .input-icon { fill: var(--blue-500); }
+
+    /* Remove number spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Error */
+    .error-msg {
+      font-size: .72rem;
+      color: var(--red-500);
+      margin-top: 5px;
+      display: none;
+      animation: shake .35s ease-in-out;
+    }
+    .error-msg.visible { display: block; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25%      { transform: translateX(-4px); }
+      75%      { transform: translateX(4px); }
+    }
+    .form-group.has-error input { border-color: var(--red-500); }
+
+    /* ===== Duration Selector ===== */
+    .duration-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .dur-btn {
+      height: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      background: var(--gray-50);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+    .dur-btn:hover {
+      border-color: var(--blue-400);
+      background: var(--blue-50);
+    }
+    .dur-btn.selected {
+      border-color: var(--blue-500);
+      background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
+      box-shadow: 0 4px 14px rgba(37,99,235,.25);
+    }
+    .dur-btn .num {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--gray-700);
+      line-height: 1;
+      transition: color var(--transition);
+    }
+    .dur-btn .unit {
+      font-size: .58rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-top: 2px;
+      transition: color var(--transition);
+    }
+    .dur-btn.selected .num,
+    .dur-btn.selected .unit { color: var(--white); }
+
+    /* ===== Symptom Checkboxes ===== */
+    .symptom-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fieldIn .45s var(--transition) .36s both;
+    }
+
+    .symptom-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: var(--gray-50);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all var(--transition);
+      user-select: none;
+    }
+    .symptom-item:hover {
+      border-color: var(--blue-400);
+      background: var(--blue-50);
+    }
+    .symptom-item.checked {
+      border-color: var(--blue-500);
+      background: var(--blue-50);
+    }
+
+    .symptom-check {
+      display: none;
+    }
+
+    .check-box {
+      width: 24px; height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--gray-300);
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all var(--transition);
+    }
+    .check-box svg {
+      width: 14px; height: 14px;
+      fill: var(--white);
+      opacity: 0;
+      transform: scale(0);
+      transition: all var(--transition);
+    }
+    .symptom-item.checked .check-box {
+      background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
+      border-color: var(--blue-500);
+      box-shadow: 0 2px 8px rgba(37,99,235,.25);
+    }
+    .symptom-item.checked .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .symptom-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .symptom-icon svg {
+      width: 18px; height: 18px;
+    }
+
+    .symptom-icon.fatigue {
+      background: linear-gradient(135deg, #FFF7ED, #FFEDD5);
+    }
+    .symptom-icon.fatigue svg { fill: #EA580C; }
+
+    .symptom-icon.dizziness {
+      background: linear-gradient(135deg, #F5F3FF, #EDE9FE);
+    }
+    .symptom-icon.dizziness svg { fill: #7C3AED; }
+
+    .symptom-icon.swelling {
+      background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+    }
+    .symptom-icon.swelling svg { fill: #059669; }
+
+    .symptom-text {
+      flex: 1;
+    }
+    .symptom-name {
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+    .symptom-desc {
+      font-size: .7rem;
+      color: var(--gray-400);
+      margin-top: 2px;
+    }
+
+    /* ===== Loading Spinner ===== */
+    .spinner {
+      width: 24px; height: 24px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: var(--white);
+      animation: spin .8s ease-in-out infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .btn-submit { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .btn-submit.loading .btn-inner { display: none; }
+    .btn-submit.loading .spinner { display: block; margin: 0 auto; }
+    .btn-submit.loading { pointer-events: none; transform: scale(0.98); box-shadow: 0 0 0 rgba(0,0,0,0); }
+
+    /* ===== Submit Button ===== */
+    .btn-submit {
+      width: 100%;
+      height: 58px;
+      margin-top: 28px;
+      border: none;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--blue-600), var(--blue-700));
+      color: var(--white);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all var(--transition);
+      box-shadow: 0 4px 20px rgba(37,99,235,.3);
+      animation: cardSlide .5s var(--transition) .5s both;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(37,99,235,.35);
+    }
+    .btn-submit:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 10px rgba(37,99,235,.25);
+    }
+    .btn-submit::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--x,50%) var(--y,50%), rgba(255,255,255,.3) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity .4s;
+    }
+    .btn-submit:hover::after { opacity: 1; }
+
+    .btn-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .btn-inner svg {
+      width: 20px; height: 20px;
+      fill: var(--white);
+      transition: transform var(--transition);
+    }
+    .btn-submit:hover .btn-inner svg {
+      transform: translateX(4px);
+    }
+
+    /* ===== Success Toast ===== */
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: var(--white);
+      border-radius: 16px;
+      padding: 16px 24px;
+      box-shadow: 0 10px 40px rgba(0,0,0,.12);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 200;
+      transition: transform .5s cubic-bezier(.4,0,.2,1);
+      max-width: 360px;
+      width: 90%;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--green-500), var(--green-600));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .toast-icon svg {
+      width: 20px; height: 20px;
+      fill: var(--white);
+    }
+    .toast-text {
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+    .toast-sub {
+      font-size: .72rem;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+
+    /* ===== Result & Alert Cards ===== */
+    .result-section {
+      margin-top: 20px;
+      display: none;
+    }
+    .result-section.show { display: block; }
+
+    .result-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 16px;
+      text-align: center;
+      animation: cardSlide .5s var(--transition) both;
+    }
+    .result-score-label {
+      font-size: .7rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 8px;
+    }
+    .result-score-status {
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .result-score-status.good    { color: #16A34A; }
+    .result-score-status.moderate { color: #D97706; }
+    .result-score-status.poor     { color: #DC2626; }
+    .result-meta {
+      font-size: .8rem;
+      color: var(--gray-500);
+      margin-top: 6px;
+    }
+
+    .alert-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .alert-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: var(--radius-lg);
+      border-left: 4px solid;
+      animation: alertIn .4s var(--transition) both;
+    }
+    .alert-card:nth-child(1) { animation-delay: .15s; }
+    .alert-card:nth-child(2) { animation-delay: .3s; }
+    .alert-card:nth-child(3) { animation-delay: .45s; }
+    @keyframes alertIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .alert-card.warning {
+      background: #FFFBEB;
+      border-color: #F59E0B;
+    }
+    .alert-card.danger {
+      background: #FEF2F2;
+      border-color: #EF4444;
+    }
+    .alert-card.info {
+      background: #EFF6FF;
+      border-color: #3B82F6;
+    }
+
+    .alert-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .alert-card.warning .alert-icon {
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+    }
+    .alert-card.danger .alert-icon {
+      background: linear-gradient(135deg, #FEE2E2, #FECACA);
+    }
+    .alert-card.info .alert-icon {
+      background: linear-gradient(135deg, #DBEAFE, #BFDBFE);
+    }
+    .alert-icon svg {
+      width: 18px; height: 18px;
+    }
+    .alert-card.warning .alert-icon svg { fill: #D97706; }
+    .alert-card.danger .alert-icon svg  { fill: #DC2626; }
+    .alert-card.info .alert-icon svg    { fill: #2563EB; }
+
+    .alert-body { flex: 1; }
+    .alert-title {
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+    .alert-desc {
+      font-size: .72rem;
+      color: var(--gray-500);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    .alert-pulse {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+    .alert-card.warning .alert-pulse { background: #F59E0B; }
+    .alert-card.danger .alert-pulse  { background: #EF4444; }
+    .alert-card.info .alert-pulse    { background: #3B82F6; }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .4; transform: scale(.7); }
+    }
+
+    .btn-dashboard {
+      width: 100%;
+      height: 52px;
+      margin-top: 20px;
+      border: 2px solid var(--blue-500);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--blue-600);
+      font-family: inherit;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition);
+      animation: cardSlide .5s var(--transition) .6s both;
+    }
+    .btn-dashboard:hover {
+      background: var(--blue-600);
+      color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(37,99,235,.25);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 400px) {
+      .app { padding: 20px 16px 32px; }
+      .page-title { font-size: 1.15rem; }
+      .form-card { padding: 22px 18px 26px; }
+      input[type="number"], input[type="text"] { height: 52px; font-size: .95rem; }
+      .dur-btn { height: 50px; }
+      .btn-submit { height: 54px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <button class="btn-back" id="btn-back" aria-label="Go back">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <h1 class="page-title">Add Session</h1>
+    </div>
+
+    <!-- Form -->
+    <div class="form-card">
+      <form id="session-form" novalidate>
+
+        <!-- Weight Section -->
+        <div class="section-label">Weight</div>
+
+        <div class="form-group" id="pre-weight-group">
+          <label for="pre-weight">Pre-Dialysis Weight</label>
+          <div class="input-wrapper">
+            <input type="number" id="pre-weight" placeholder="e.g. 72.5" step="0.1" min="20" max="300" />
+            <svg class="input-icon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7zm-1-11h2v4h3l-4 4-4-4h3V8z"/></svg>
+            <span class="input-unit">kg</span>
+          </div>
+          <div class="error-msg" id="pre-weight-error">Enter a valid weight</div>
+        </div>
+
+        <div class="form-group" id="post-weight-group">
+          <label for="post-weight">Post-Dialysis Weight</label>
+          <div class="input-wrapper">
+            <input type="number" id="post-weight" placeholder="e.g. 70.0" step="0.1" min="20" max="300" />
+            <svg class="input-icon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7zm-1-11h2v4h3l-4 4-4-4h3V8z"/></svg>
+            <span class="input-unit">kg</span>
+          </div>
+          <div class="error-msg" id="post-weight-error">Enter a valid weight</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Duration Section -->
+        <div class="section-label">Session Duration</div>
+
+        <div class="form-group" id="duration-group">
+          <label>Duration (Hours)</label>
+          <div class="duration-grid">
+            <button type="button" class="dur-btn" data-value="2" id="dur-2">
+              <span class="num">2</span>
+              <span class="unit">hours</span>
+            </button>
+            <button type="button" class="dur-btn" data-value="3" id="dur-3">
+              <span class="num">3</span>
+              <span class="unit">hours</span>
+            </button>
+            <button type="button" class="dur-btn selected" data-value="4" id="dur-4">
+              <span class="num">4</span>
+              <span class="unit">hours</span>
+            </button>
+            <button type="button" class="dur-btn" data-value="5" id="dur-5">
+              <span class="num">5</span>
+              <span class="unit">hours</span>
+            </button>
+          </div>
+          <input type="hidden" id="duration-input" value="4" />
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Symptoms Section -->
+        <div class="section-label">Symptoms (if any)</div>
+
+        <div class="symptom-list">
+
+          <label class="symptom-item" for="sym-fatigue" id="item-fatigue">
+            <input type="checkbox" class="symptom-check" id="sym-fatigue" name="symptoms" value="fatigue" />
+            <div class="check-box">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+            <div class="symptom-icon fatigue">
+              <svg viewBox="0 0 24 24"><path d="M18 10c-.7 0-1.38.1-2.02.27L12 6 8.02 10.27C7.38 10.1 6.7 10 6 10c-3.31 0-6 2.69-6 6s2.69 6 6 6c1.97 0 3.71-.95 4.8-2.42h2.4C14.29 21.05 16.03 22 18 22c3.31 0 6-2.69 6-6s-2.69-6-6-6zm-12 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm12 0c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></svg>
+            </div>
+            <div class="symptom-text">
+              <div class="symptom-name">Fatigue</div>
+              <div class="symptom-desc">Feeling tired or low energy</div>
+            </div>
+          </label>
+
+          <label class="symptom-item" for="sym-dizziness" id="item-dizziness">
+            <input type="checkbox" class="symptom-check" id="sym-dizziness" name="symptoms" value="dizziness" />
+            <div class="check-box">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+            <div class="symptom-icon dizziness">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            </div>
+            <div class="symptom-text">
+              <div class="symptom-name">Dizziness</div>
+              <div class="symptom-desc">Lightheadedness or vertigo</div>
+            </div>
+          </label>
+
+          <label class="symptom-item" for="sym-swelling" id="item-swelling">
+            <input type="checkbox" class="symptom-check" id="sym-swelling" name="symptoms" value="swelling" />
+            <div class="check-box">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+            <div class="symptom-icon swelling">
+              <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.27 2 8.5 2 5.41 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.08C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.41 22 8.5c0 3.77-3.4 6.86-8.55 11.53L12 21.35z"/></svg>
+            </div>
+            <div class="symptom-text">
+              <div class="symptom-name">Swelling</div>
+              <div class="symptom-desc">Edema in limbs or face</div>
+            </div>
+          </label>
+
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-submit" id="btn-submit">
+          <span class="btn-inner">
+            Save Session
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          </span>
+          <div class="spinner"></div>
+        </button>
+
+      </form>
+    </div>
+
+    <!-- Result + Alerts (shown after submit) -->
+    <div class="result-section" id="result-section">
+      <div class="result-card">
+        <div class="result-score-label">Session Score</div>
+        <div class="result-score-status" id="result-status">—</div>
+        <div class="result-meta" id="result-meta"></div>
+      </div>
+      <div class="alert-list" id="alert-list">
+        <!-- alerts injected by JS -->
+      </div>
+      <button class="btn-dashboard" id="btn-dashboard">Back to Dashboard</button>
+    </div>
+
+  </div>
+
+  <!-- Success Toast -->
+  <div class="toast" id="toast">
+    <div class="toast-icon">
+      <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+    </div>
+    <div>
+      <div class="toast-text">Session Saved!</div>
+      <div class="toast-sub">Returning to dashboard…</div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Back button =====
+    document.getElementById('btn-back').addEventListener('click', () => {
+      window.location.href = 'dashboard.html';
+    });
+
+    // ===== Duration Buttons =====
+    const durBtns = document.querySelectorAll('.dur-btn');
+    const durInput = document.getElementById('duration-input');
+
+    durBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        durBtns.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        durInput.value = btn.dataset.value;
+      });
+    });
+
+    // ===== Symptom Checkboxes =====
+    document.querySelectorAll('.symptom-item').forEach(item => {
+      const cb = item.querySelector('.symptom-check');
+      cb.addEventListener('change', () => {
+        item.classList.toggle('checked', cb.checked);
+      });
+    });
+
+    // ===== Ripple =====
+    const submitBtn = document.getElementById('btn-submit');
+    submitBtn.addEventListener('mousemove', e => {
+      const rect = submitBtn.getBoundingClientRect();
+      submitBtn.style.setProperty('--x', ((e.clientX - rect.left) / rect.width * 100) + '%');
+      submitBtn.style.setProperty('--y', ((e.clientY - rect.top) / rect.height * 100) + '%');
+    });
+
+    // ===== Helpers =====
+    function showError(groupId) {
+      const g = document.getElementById(groupId);
+      g.classList.add('has-error');
+      g.querySelector('.error-msg').classList.add('visible');
+    }
+    function clearError(groupId) {
+      const g = document.getElementById(groupId);
+      g.classList.remove('has-error');
+      g.querySelector('.error-msg').classList.remove('visible');
+    }
+
+    document.getElementById('pre-weight').addEventListener('input', () => clearError('pre-weight-group'));
+    document.getElementById('post-weight').addEventListener('input', () => clearError('post-weight-group'));
+
+    // ===== Submit =====
+    document.getElementById('session-form').addEventListener('submit', e => {
+      e.preventDefault();
+      let valid = true;
+
+      const preW = parseFloat(document.getElementById('pre-weight').value);
+      const postW = parseFloat(document.getElementById('post-weight').value);
+      const duration = parseInt(durInput.value, 10);
+
+      if (!preW || preW < 20 || preW > 300) {
+        showError('pre-weight-group'); valid = false;
+      } else { clearError('pre-weight-group'); }
+
+      if (!postW || postW < 20 || postW > 300) {
+        showError('post-weight-group'); valid = false;
+      } else { clearError('post-weight-group'); }
+
+      if (!valid) return;
+
+      // Show loading state
+      const btn = document.getElementById('btn-submit');
+      btn.classList.add('loading');
+
+      setTimeout(() => {
+        btn.classList.remove('loading');
+
+        // Gather symptoms
+        const symptoms = [];
+        document.querySelectorAll('.symptom-check:checked').forEach(cb => symptoms.push(cb.value));
+
+        // Calculate score based on logic rules
+        const weightDiff = +(preW - postW).toFixed(1);
+        let scoreStatus, scoreVal;
+        
+        if (duration >= 4 && weightDiff >= 1 && weightDiff <= 3) {
+          scoreStatus = 'Good';
+          scoreVal = 92;
+        } else if (duration >= 3) { 
+          scoreStatus = 'Moderate';
+          scoreVal = 65;
+        } else {
+          scoreStatus = 'Poor';
+          scoreVal = 35;
+        }
+
+      // Build session object
+      const session = {
+        preWeight: preW,
+        postWeight: postW,
+        fluidRemoved: weightDiff,
+        duration,
+        symptoms,
+        scoreStatus,
+        scoreVal,
+        date: new Date().toISOString()
+      };
+
+      // Save to localStorage
+      const sessions = JSON.parse(localStorage.getItem('dialycare_sessions') || '[]');
+      sessions.push(session);
+      localStorage.setItem('dialycare_sessions', JSON.stringify(sessions));
+
+      // Update dashboard vitals
+      const user = JSON.parse(localStorage.getItem('dialycare_user') || '{}');
+      user.latestWeight = postW;
+      user.latestScoreVal = scoreVal;
+      user.latestFluidRemoved = weightDiff;
+      localStorage.setItem('dialycare_user', JSON.stringify(user));
+
+      // Update and Show toast
+      document.querySelector('.toast-text').textContent = `Score: ${scoreStatus}`;
+      document.querySelector('.toast-sub').textContent = `${weightDiff}kg diff. Returning…`;
+      
+      const toastIcon = document.querySelector('.toast-icon');
+      if (scoreStatus === 'Good') {
+        toastIcon.style.background = 'linear-gradient(135deg, var(--green-500), var(--green-600))';
+      } else if (scoreStatus === 'Moderate') {
+        toastIcon.style.background = 'linear-gradient(135deg, #F59E0B, #D97706)'; // amber
+      } else {
+        toastIcon.style.background = 'linear-gradient(135deg, var(--red-500), #DC2626)'; // red
+      }
+
+      document.getElementById('toast').classList.add('show');
+
+      // ===== Build Alerts =====
+      const alerts = [];
+
+      if (weightDiff < 1) {
+        alerts.push({
+          type: 'warning',
+          title: 'Low Fluid Removal',
+          desc: 'Fluid removal may be insufficient. Consider discussing with your care team.',
+          icon: '<path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>'
+        });
+      }
+
+      if (weightDiff > 3) {
+        alerts.push({
+          type: 'danger',
+          title: 'High Fluid Removal',
+          desc: 'Excessive fluid removal detected. This may increase cardiovascular risk.',
+          icon: '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>'
+        });
+      }
+
+      if (symptoms.includes('dizziness')) {
+        alerts.push({
+          type: 'info',
+          title: 'Possible Low BP Risk',
+          desc: 'Dizziness reported — monitor blood pressure and stay hydrated.',
+          icon: '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.27 2 8.5 2 5.41 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.08C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.41 22 8.5c0 3.77-3.4 6.86-8.55 11.53L12 21.35z"/>'
+        });
+      }
+
+      // ===== Show Result Section =====
+      const resultSection = document.getElementById('result-section');
+      const resultStatus = document.getElementById('result-status');
+      const resultMeta = document.getElementById('result-meta');
+      const alertList = document.getElementById('alert-list');
+
+      resultStatus.textContent = scoreStatus;
+      resultStatus.className = 'result-score-status ' + scoreStatus.toLowerCase();
+      resultMeta.textContent = `Weight removed: ${weightDiff} kg · Duration: ${duration}h`;
+
+      // Inject alert cards
+      alertList.innerHTML = alerts.map(a => `
+        <div class="alert-card ${a.type}">
+          <div class="alert-icon"><svg viewBox="0 0 24 24">${a.icon}</svg></div>
+          <div class="alert-body">
+            <div class="alert-title">${a.title}</div>
+            <div class="alert-desc">${a.desc}</div>
+          </div>
+          <div class="alert-pulse"></div>
+        </div>
+      `).join('');
+
+      resultSection.classList.add('show');
+
+      // Scroll to result
+      setTimeout(() => {
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 300);
+
+        // Hide form card smoothly
+        const formCard = document.querySelector('.form-card');
+        formCard.style.transition = 'opacity 0.4s';
+        formCard.style.opacity = '0.5';
+        formCard.style.pointerEvents = 'none';
+
+        // Dashboard button
+        document.getElementById('btn-dashboard').addEventListener('click', () => {
+          window.location.href = 'dashboard.html';
+        });
+      }, 1200); // 1.2s Artificial loading delay
+    });
+
+    // Prevent scroll on number inputs
+    document.querySelectorAll('input[type="number"]').forEach(inp => {
+      inp.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+    });
+  </script>
+</body>
+</html>

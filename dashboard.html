@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="DialyCare Dashboard — your personalized dialysis health overview" />
+  <title>DialyCare — Dashboard</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== Reset & Base Tokens ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-50:  #EFF6FF;
+      --blue-100: #DBEAFE;
+      --blue-200: #BFDBFE;
+      --blue-400: #60A5FA;
+      --blue-500: #3B82F6;
+      --blue-600: #2563EB;
+      --blue-700: #1D4ED8;
+      --blue-800: #1E40AF;
+      --white:    #FFFFFF;
+      --gray-50:  #F9FAFB;
+      --gray-100: #F3F4F6;
+      --gray-200: #E5E7EB;
+      --gray-300: #D1D5DB;
+      --gray-400: #9CA3AF;
+      --gray-500: #6B7280;
+      --gray-700: #374151;
+      --gray-800: #1F2937;
+      --gray-900: #111827;
+
+      --green-50:  #F0FDF4;
+      --green-100: #DCFCE7;
+      --green-500: #22C55E;
+      --green-600: #16A34A;
+
+      --amber-50:  #FFFBEB;
+      --amber-100: #FEF3C7;
+      --amber-500: #F59E0B;
+      --amber-600: #D97706;
+
+      --red-50:   #FEF2F2;
+      --red-100:  #FEE2E2;
+      --red-500:  #EF4444;
+      --red-600:  #DC2626;
+
+      --radius:    14px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 14px rgba(59,130,246,.10);
+      --shadow-lg: 0 10px 40px rgba(59,130,246,.12);
+      --transition: .25s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(165deg, var(--blue-50) 0%, var(--white) 40%, var(--blue-50) 100%);
+      color: var(--gray-800);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* ===== Animated Background Blobs ===== */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      z-index: 0;
+      filter: blur(80px);
+      opacity: .3;
+      animation: float 14s ease-in-out infinite alternate;
+    }
+    body::before {
+      width: 300px; height: 300px;
+      background: var(--blue-200);
+      top: -80px; right: -60px;
+    }
+    body::after {
+      width: 240px; height: 240px;
+      background: var(--blue-100);
+      bottom: -60px; left: -50px;
+      animation-delay: -7s;
+    }
+    @keyframes float {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* ===== App Shell ===== */
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 24px 20px 32px;
+      animation: pageIn .5s var(--transition) both;
+    }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Top Bar ===== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .greeting { flex: 1; }
+    .greeting .hello {
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--gray-500);
+      line-height: 1;
+    }
+    .greeting .user-name {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      letter-spacing: -.02em;
+      margin-top: 4px;
+    }
+    .avatar {
+      width: 48px; height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(37,99,235,.25);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+
+    /* ===== Section Title ===== */
+    .section-title {
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 12px;
+    }
+
+    /* ===== Dialysis Score Card ===== */
+    .score-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      animation: cardSlide .5s var(--transition) .1s both;
+    }
+    .score-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    }
+    .score-card.score-good::before    { background: linear-gradient(90deg, var(--green-500), var(--green-600)); }
+    .score-card.score-moderate::before { background: linear-gradient(90deg, var(--amber-500), var(--amber-600)); }
+    .score-card.score-poor::before     { background: linear-gradient(90deg, var(--red-500), var(--red-600)); }
+
+    @keyframes cardSlide {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .score-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .score-label {
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .score-date {
+      font-size: .72rem;
+      font-weight: 500;
+      color: var(--gray-400);
+    }
+
+    .score-body {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .score-ring {
+      position: relative;
+      width: 72px; height: 72px;
+      flex-shrink: 0;
+    }
+    .score-ring svg {
+      width: 72px; height: 72px;
+      transform: rotate(-90deg);
+    }
+    .score-ring .ring-bg {
+      fill: none;
+      stroke: var(--gray-100);
+      stroke-width: 6;
+    }
+    .score-ring .ring-fill {
+      fill: none;
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 188.5;
+      stroke-dashoffset: 188.5;
+      transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);
+    }
+    .score-good .ring-fill    { stroke: var(--green-500); }
+    .score-moderate .ring-fill { stroke: var(--amber-500); }
+    .score-poor .ring-fill     { stroke: var(--red-500); }
+
+    .score-ring .ring-value {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--gray-900);
+    }
+
+    .score-info { flex: 1; }
+    .score-status {
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .score-good .score-status    { color: var(--green-600); }
+    .score-moderate .score-status { color: var(--amber-600); }
+    .score-poor .score-status     { color: var(--red-600); }
+
+    .score-detail {
+      font-size: .8rem;
+      color: var(--gray-500);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    /* ===== Badge Pill ===== */
+    .score-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: .68rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .score-good .score-badge {
+      background: var(--green-50);
+      color: var(--green-600);
+    }
+    .score-moderate .score-badge {
+      background: var(--amber-50);
+      color: var(--amber-600);
+    }
+    .score-poor .score-badge {
+      background: var(--red-50);
+      color: var(--red-600);
+    }
+    .score-badge svg {
+      width: 12px; height: 12px;
+    }
+
+    /* ===== Vitals Row ===== */
+    .vitals-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .vital-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .vital-card:nth-child(1) { animation: cardSlide .5s var(--transition) .2s both; }
+    .vital-card:nth-child(2) { animation: cardSlide .5s var(--transition) .3s both; }
+
+    .vital-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .vital-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .vital-icon svg {
+      width: 20px; height: 20px;
+    }
+
+    .vital-card.weight .vital-icon {
+      background: linear-gradient(135deg, var(--blue-50), var(--blue-100));
+    }
+    .vital-card.weight .vital-icon svg {
+      fill: var(--blue-600);
+    }
+    .vital-card.bp .vital-icon {
+      background: linear-gradient(135deg, var(--red-50), var(--red-100));
+    }
+    .vital-card.bp .vital-icon svg {
+      fill: var(--red-500);
+    }
+
+    .vital-label {
+      font-size: .7rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-bottom: 6px;
+    }
+    .vital-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      line-height: 1;
+    }
+    .vital-unit {
+      font-size: .72rem;
+      font-weight: 500;
+      color: var(--gray-400);
+      margin-left: 2px;
+    }
+    .vital-placeholder {
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--gray-300);
+      font-style: italic;
+    }
+
+    /* ===== Quick Info Card ===== */
+    .info-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+      animation: cardSlide .5s var(--transition) .35s both;
+    }
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+    }
+    .info-row + .info-row {
+      border-top: 1px solid var(--gray-100);
+    }
+    .info-row-label {
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--gray-500);
+    }
+    .info-row-value {
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+
+    /* ===== Add Session Button ===== */
+    .btn-add-session {
+      width: 100%;
+      height: 58px;
+      border: none;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--blue-600), var(--blue-700));
+      color: var(--white);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all var(--transition);
+      box-shadow: 0 4px 20px rgba(37,99,235,.3);
+      animation: cardSlide .5s var(--transition) .45s both;
+    }
+    .btn-add-session:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(37,99,235,.35);
+    }
+    .btn-add-session:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 10px rgba(37,99,235,.25);
+    }
+    /* Ripple */
+    .btn-add-session::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--x,50%) var(--y,50%), rgba(255,255,255,.3) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity .4s;
+    }
+    .btn-add-session:hover::after { opacity: 1; }
+
+    .btn-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .btn-inner svg {
+      width: 22px; height: 22px;
+      fill: var(--white);
+      transition: transform var(--transition);
+    }
+    .btn-add-session:hover .btn-inner svg {
+      transform: rotate(90deg);
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      text-align: center;
+      margin-top: 16px;
+      animation: cardSlide .5s var(--transition) .55s both;
+    }
+    .footer span {
+      font-size: .72rem;
+      color: var(--gray-400);
+    }
+
+    /* ===== Ask Assistant Button ===== */
+    .btn-chatbot {
+      width: 100%;
+      height: 50px;
+      margin-top: 12px;
+      border: 2px solid var(--blue-200);
+      border-radius: var(--radius);
+      background: var(--white);
+      color: var(--blue-600);
+      font-family: inherit;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: all var(--transition);
+      animation: cardSlide .5s var(--transition) .52s both;
+    }
+    .btn-chatbot svg {
+      width: 18px; height: 18px;
+      fill: var(--blue-500);
+      transition: transform var(--transition);
+    }
+    .btn-chatbot:hover {
+      background: var(--blue-600);
+      border-color: var(--blue-600);
+      color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37,99,235,.2);
+    }
+    .btn-chatbot:hover svg { fill: var(--white); transform: scale(1.12); }
+    .btn-chatbot:active { transform: translateY(0); }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 400px) {
+      .app { padding: 20px 16px 28px; }
+      .greeting .user-name { font-size: 1.25rem; }
+      .score-card { padding: 20px; }
+      .vital-card { padding: 16px; }
+      .btn-add-session { height: 54px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app" id="dashboard">
+
+    <!-- Top Bar: Greeting + Avatar -->
+    <div class="top-bar">
+      <div class="greeting">
+        <div class="hello" id="greeting-text">Good afternoon</div>
+        <div class="user-name" id="user-name">Patient</div>
+      </div>
+      <div class="avatar" id="avatar-initials">P</div>
+    </div>
+
+    <!-- Section: Latest Score -->
+    <div class="section-title">Latest Dialysis Score</div>
+
+    <div class="score-card score-good" id="score-card">
+      <div class="score-header">
+        <div class="score-label">Overall Score</div>
+        <div class="score-date" id="score-date">Apr 5, 2026</div>
+      </div>
+      <div class="score-body">
+        <div class="score-ring">
+          <svg viewBox="0 0 72 72">
+            <circle class="ring-bg" cx="36" cy="36" r="30"></circle>
+            <circle class="ring-fill" id="ring-fill" cx="36" cy="36" r="30"></circle>
+          </svg>
+          <div class="ring-value" id="score-number">85</div>
+        </div>
+        <div class="score-info">
+          <div class="score-status" id="score-status">Good</div>
+          <div class="score-detail" id="score-detail">Your recent session metrics look healthy.</div>
+          <div class="score-badge" id="score-badge">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 14l5-5 5 5H7z"/></svg>
+            <span id="badge-text">+5 from last session</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section: Vitals -->
+    <div class="section-title">Vitals</div>
+
+    <div class="vitals-row">
+      <div class="vital-card weight">
+        <div class="vital-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7zm-1-11h2v4h3l-4 4-4-4h3V8z"/></svg>
+        </div>
+        <div class="vital-label">Weight</div>
+        <div class="vital-placeholder" id="weight-value">No data yet</div>
+      </div>
+      <div class="vital-card bp">
+        <div class="vital-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.27 2 8.5 2 5.41 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.08C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.41 22 8.5c0 3.77-3.4 6.86-8.55 11.53L12 21.35z"/></svg>
+        </div>
+        <div class="vital-label">Blood Pressure</div>
+        <div class="vital-placeholder" id="bp-value">No data yet</div>
+      </div>
+    </div>
+
+    <!-- Quick Info -->
+    <div class="info-card">
+      <div class="info-row">
+        <span class="info-row-label">Dialysis Type</span>
+        <span class="info-row-value" id="dialysis-type">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-row-label">Frequency</span>
+        <span class="info-row-value" id="dialysis-freq">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-row-label">Next Session</span>
+        <span class="info-row-value" id="next-session">—</span>
+      </div>
+    </div>
+
+    <!-- Add Session -->
+    <button class="btn-add-session" id="btn-add-session">
+      <span class="btn-inner">
+        <svg viewBox="0 0 24 24"><path d="M19 13H13v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        Add Session
+      </span>
+    </button>
+
+    <!-- Ask Assistant -->
+    <button class="btn-chatbot" id="btn-chatbot">
+      <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+      Ask Assistant
+    </button>
+
+    <div class="footer">
+      <span>DialyCare · Your data stays private 🔒</span>
+    </div>
+  </div>
+
+  <script>
+    // ===== Hydrate from localStorage =====
+    (function() {
+      const raw = localStorage.getItem('dialycare_user');
+      const user = raw ? JSON.parse(raw) : null;
+
+      // Greeting based on time of day
+      const hour = new Date().getHours();
+      let greetWord = 'Good morning';
+      if (hour >= 12 && hour < 17) greetWord = 'Good afternoon';
+      else if (hour >= 17) greetWord = 'Good evening';
+      document.getElementById('greeting-text').textContent = greetWord;
+
+      if (user) {
+        const firstName = user.name.split(' ')[0];
+        document.getElementById('user-name').textContent = firstName;
+        document.getElementById('avatar-initials').textContent = user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+
+        // Dialysis info
+        const typeMap = { hemodialysis: 'Hemodialysis', peritoneal: 'Peritoneal' };
+        document.getElementById('dialysis-type').textContent = typeMap[user.dialysisType] || user.dialysisType;
+        document.getElementById('dialysis-freq').textContent = user.frequencyPerWeek + '× / week';
+
+        // Calculate next session (simple: next even day)
+        const today = new Date();
+        const nextDate = new Date(today);
+        nextDate.setDate(today.getDate() + (user.frequencyPerWeek <= 2 ? 3 : 2));
+        document.getElementById('next-session').textContent = nextDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      // ===== Animate Score Ring =====
+      const scoreVal = 85; // placeholder score
+      const circumference = 2 * Math.PI * 30; // r=30
+      const offset = circumference - (scoreVal / 100) * circumference;
+
+      setTimeout(() => {
+        document.getElementById('ring-fill').style.strokeDashoffset = offset;
+      }, 400);
+
+      // ===== Score State Logic (demo) =====
+      // Scores: 70-100 = Good, 40-69 = Moderate, 0-39 = Poor
+      function applyScoreState(score) {
+        const card = document.getElementById('score-card');
+        card.classList.remove('score-good', 'score-moderate', 'score-poor');
+
+        if (score >= 70) {
+          card.classList.add('score-good');
+          document.getElementById('score-status').textContent = 'Good';
+          document.getElementById('score-detail').textContent = 'Your recent session metrics look healthy.';
+          document.getElementById('badge-text').textContent = '+5 from last session';
+        } else if (score >= 40) {
+          card.classList.add('score-moderate');
+          document.getElementById('score-status').textContent = 'Moderate';
+          document.getElementById('score-detail').textContent = 'Some metrics need attention.';
+          document.getElementById('badge-text').textContent = '−2 from last session';
+        } else {
+          card.classList.add('score-poor');
+          document.getElementById('score-status').textContent = 'Poor';
+          document.getElementById('score-detail').textContent = 'Please consult your care team.';
+          document.getElementById('badge-text').textContent = '−10 from last session';
+        }
+
+        document.getElementById('score-number').textContent = score;
+        const off = circumference - (score / 100) * circumference;
+        document.getElementById('ring-fill').style.strokeDashoffset = off;
+      }
+
+      applyScoreState(scoreVal);
+
+      // ===== Button Ripple =====
+      const btn = document.getElementById('btn-add-session');
+      btn.addEventListener('mousemove', e => {
+        const rect = btn.getBoundingClientRect();
+        btn.style.setProperty('--x', ((e.clientX - rect.left) / rect.width * 100) + '%');
+        btn.style.setProperty('--y', ((e.clientY - rect.top) / rect.height * 100) + '%');
+      });
+
+      btn.addEventListener('click', () => {
+        window.location.href = 'add-session.html';
+      });
+
+      document.getElementById('btn-chatbot').addEventListener('click', () => {
+        window.location.href = 'chatbot.html';
+      });
+    })();
+  </script>
+</body>
+</html>

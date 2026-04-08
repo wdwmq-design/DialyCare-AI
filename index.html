@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="DialyCare — Comprehensive Dialysis Management" />
+  <title>DialyCare</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== Global Variables & Reset ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue-50:  #EFF6FF;
+      --blue-100: #DBEAFE;
+      --blue-200: #BFDBFE;
+      --blue-400: #60A5FA;
+      --blue-500: #3B82F6;
+      --blue-600: #2563EB;
+      --blue-700: #1D4ED8;
+      --blue-800: #1E40AF;
+      --white:    #FFFFFF;
+      --gray-50:  #F9FAFB;
+      --gray-100: #F3F4F6;
+      --gray-200: #E5E7EB;
+      --gray-300: #D1D5DB;
+      --gray-400: #9CA3AF;
+      --gray-500: #6B7280;
+      --gray-700: #374151;
+      --gray-800: #1F2937;
+      --gray-900: #111827;
+      --green-50:  #F0FDF4;
+      --green-100: #DCFCE7;
+      --green-500: #22C55E;
+      --green-600: #16A34A;
+      --amber-50:  #FFFBEB;
+      --amber-100: #FEF3C7;
+      --amber-500: #F59E0B;
+      --amber-600: #D97706;
+      --red-50:   #FEF2F2;
+      --red-100:  #FEE2E2;
+      --red-500:  #EF4444;
+      --red-600:  #DC2626;
+      --radius:    14px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 14px rgba(59,130,246,.10);
+      --shadow-lg: 0 10px 40px rgba(59,130,246,.12);
+      --transition: .25s cubic-bezier(.4,0,.2,1);
+    }
+    
+    html { font-size: 16px; height: 100%; }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-100);
+      color: var(--gray-800);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    /* Background blobs */
+    body::before, body::after {
+      content: ''; position: fixed; border-radius: 50%; z-index: 0;
+      filter: blur(80px); opacity: .3; animation: float 14s ease-in-out infinite alternate;
+    }
+    body::before { width: 300px; height: 300px; background: var(--blue-200); top: -80px; right: -60px; }
+    body::after { width: 240px; height: 240px; background: var(--blue-100); bottom: -60px; left: -50px; animation-delay: -7s; }
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* ===== SPA Router ===== */
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--white);
+      box-shadow: 0 10px 50px rgba(37,99,235,0.15);
+    }
+    @media (min-width: 441px) {
+      .app {
+        height: 88vh;
+        max-height: 850px;
+        border-radius: var(--radius-xl);
+      }
+    }
+    .page {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(165deg, var(--blue-50) 0%, var(--white) 40%, var(--blue-50) 100%);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .page.active { display: flex; flex-direction: column; }
+
+    /* Transitions */
+    .slide-in-right { animation: slideInRight 0.4s cubic-bezier(0.3, 1, 0.3, 1) both; display: flex !important; flex-direction: column; z-index: 5; }
+    .slide-out-left { animation: slideOutLeft 0.4s cubic-bezier(0.3, 1, 0.3, 1) both; display: flex !important; flex-direction: column; z-index: 1; }
+    .slide-in-left { animation: slideInLeft 0.4s cubic-bezier(0.3, 1, 0.3, 1) both; display: flex !important; flex-direction: column; z-index: 5; }
+    .slide-out-right { animation: slideOutRight 0.4s cubic-bezier(0.3, 1, 0.3, 1) both; display: flex !important; flex-direction: column; z-index: 1; }
+
+    @keyframes slideInRight { from { transform: translateX(100%); box-shadow: -20px 0 50px rgba(0,0,0,0.1); } to { transform: translateX(0); } }
+    @keyframes slideOutLeft { from { transform: translateX(0); } to { transform: translateX(-30%); opacity: 0; } }
+    @keyframes slideInLeft { from { transform: translateX(-30%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes slideOutRight { from { transform: translateX(0); box-shadow: -20px 0 50px rgba(0,0,0,0.1); } to { transform: translateX(100%); } }
+    
+    /* ===== Common Elements ===== */
+    .card {
+      background: var(--white); border-radius: var(--radius-lg); padding: 36px 28px 32px;
+      box-shadow: var(--shadow-lg); width: 100%; position: relative; margin-top: auto; margin-bottom: auto;
+    }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; width: 100%; }
+    .btn-back {
+      width: 42px; height: 42px; border: none; border-radius: 14px; background: var(--white);
+      box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all var(--transition); flex-shrink: 0;
+    }
+    .btn-back:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+    .btn-back svg { width: 20px; height: 20px; fill: var(--gray-700); }
+    
+    /* Inputs */
+    label { display: block; font-size: .76rem; font-weight: 600; color: var(--gray-700); margin-bottom: 7px; text-transform: uppercase; letter-spacing: .04em; }
+    .input-wrapper { position: relative; }
+    .input-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; fill: var(--gray-400); pointer-events: none; transition: fill var(--transition); }
+    input, select {
+      width: 100%; height: 56px; padding: 0 16px 0 48px; font-family: inherit; font-size: 1rem; font-weight: 500;
+      color: var(--gray-800); background: var(--gray-50); border: 2px solid var(--gray-200); border-radius: var(--radius);
+      outline: none; transition: all var(--transition); -webkit-appearance: none; appearance: none;
+    }
+    input:focus, select:focus { border-color: var(--blue-500); background: var(--white); box-shadow: 0 0 0 4px rgba(59,130,246,.12); }
+    input:focus ~ .input-icon, select:focus ~ .input-icon { fill: var(--blue-500); }
+    
+    /* Buttons */
+    .btn-primary {
+      width: 100%; height: 58px; margin-top: 10px; border: none; border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--blue-600), var(--blue-700)); color: var(--white);
+      font-family: inherit; font-size: 1.05rem; font-weight: 700; letter-spacing: .02em; cursor: pointer;
+      position: relative; overflow: hidden; transition: all var(--transition); box-shadow: 0 4px 16px rgba(37,99,235,.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(37,99,235,.35); }
+    .btn-primary:active { transform: translateY(0); box-shadow: 0 2px 10px rgba(37,99,235,.25); }
+    .btn-inner { display: flex; align-items: center; justify-content: center; gap: 10px; position: relative; z-index: 1; }
+    .btn-inner svg { width: 20px; height: 20px; fill: var(--white); transition: transform var(--transition); }
+    .btn-primary:hover .btn-inner svg.arrow { transform: translateX(4px); }
+    
+    .spinner {
+      width: 24px; height: 24px; border: 3px solid rgba(255,255,255,.3); border-radius: 50%;
+      border-top-color: var(--white); animation: spin .8s ease-in-out infinite; display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-primary.loading .btn-inner { display: none; }
+    .btn-primary.loading .spinner { display: block; margin: 0 auto; }
+    .btn-primary.loading { pointer-events: none; transform: scale(0.98); box-shadow: 0 0 0 rgba(0,0,0,0); }
+
+    .error-msg { font-size: .72rem; color: var(--red-500); margin-top: 5px; display: none; animation: shake .35s ease-in-out; }
+    .error-msg.visible { display: block; }
+    .has-error input, .has-error select { border-color: var(--red-500); }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+    /* ===== Onboarding ===== */
+    .header { text-align: center; margin-bottom: 32px; }
+    .logo {
+      display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px;
+      background: linear-gradient(135deg, var(--blue-500), var(--blue-700)); border-radius: 18px;
+      margin-bottom: 18px; box-shadow: 0 6px 20px rgba(37,99,235,.3); animation: pulse 3s infinite;
+    }
+    .logo svg { width: 34px; height: 34px; fill: var(--white); }
+    .header h1 { font-size: 1.55rem; font-weight: 800; color: var(--gray-900); letter-spacing: -.02em; }
+    .header p { font-size: .88rem; color: var(--gray-500); margin-top: 6px; }
+    
+    .freq-grid, .duration-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 15px; }
+    .grid-btn {
+      height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 2px solid var(--gray-200); border-radius: var(--radius); background: var(--gray-50);
+      cursor: pointer; transition: all var(--transition);
+    }
+    .grid-btn:hover { border-color: var(--blue-400); background: var(--blue-50); }
+    .grid-btn.selected { border-color: var(--blue-500); background: linear-gradient(135deg, var(--blue-500), var(--blue-600)); box-shadow: 0 4px 14px rgba(37,99,235,.25); }
+    .grid-btn .num { font-size: 1.2rem; font-weight: 700; color: var(--gray-700); line-height: 1; }
+    .grid-btn .label { font-size: .6rem; font-weight: 600; color: var(--gray-400); text-transform: uppercase; margin-top: 2px; }
+    .grid-btn.selected .num, .grid-btn.selected .label { color: var(--white); }
+
+    /* ===== Dashboard ===== */
+    #page-dashboard { padding: 24px 20px 32px; }
+    .greeting { flex: 1; }
+    .greeting .hello { font-size: .82rem; font-weight: 500; color: var(--gray-500); }
+    .greeting .user-name { font-size: 1.4rem; font-weight: 800; color: var(--gray-900); margin-top: 4px; }
+    .avatar { width: 48px; height: 48px; border-radius: 16px; background: linear-gradient(135deg, var(--blue-500), var(--blue-700)); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(37,99,235,.25); font-weight: 700; color: var(--white); }
+    .section-title { font-size: .72rem; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; }
+    
+    .score-card { background: var(--white); border-radius: var(--radius-xl); padding: 24px; box-shadow: var(--shadow-lg); margin-bottom: 20px; position: relative; overflow: hidden; }
+    .score-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+    .score-good::before { background: linear-gradient(90deg, var(--green-500), var(--green-600)); }
+    .score-moderate::before { background: linear-gradient(90deg, var(--amber-500), var(--amber-600)); }
+    .score-poor::before { background: linear-gradient(90deg, var(--red-500), var(--red-600)); }
+    .score-header { display: flex; justify-content: space-between; margin-bottom: 18px; }
+    .score-label { font-size: .78rem; font-weight: 600; color: var(--gray-500); text-transform: uppercase; }
+    .score-body { display: flex; align-items: center; gap: 18px; }
+    .score-ring { position: relative; width: 72px; height: 72px; }
+    .score-ring svg { width: 72px; height: 72px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--gray-100); stroke-width: 6; }
+    .ring-fill { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1); }
+    .score-good .ring-fill { stroke: var(--green-500); } .score-moderate .ring-fill { stroke: var(--amber-500); } .score-poor .ring-fill { stroke: var(--red-500); }
+    .ring-value { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 800; color: var(--gray-900); }
+    .score-info { flex: 1; }
+    .score-status { font-size: 1.25rem; font-weight: 700; }
+    .score-good .score-status { color: var(--green-600); } .score-moderate .score-status { color: var(--amber-600); } .score-poor .score-status { color: var(--red-600); }
+    .score-detail { font-size: .8rem; color: var(--gray-500); margin-top: 4px; }
+    .trend-pill { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: .74rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+    .trend-pill.up   { background: var(--green-50);  color: var(--green-600); }
+    .trend-pill.down { background: var(--red-50);    color: var(--red-600); }
+    .trend-pill.flat { background: var(--gray-100);  color: var(--gray-500); }
+    
+    .vitals-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+    .vital-card { background: var(--white); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-md); transition: transform var(--transition); }
+    .vital-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .vital-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .vital-card.weight .vital-icon { background: linear-gradient(135deg, var(--blue-50), var(--blue-100)); fill: var(--blue-600); }
+    .vital-card.bp .vital-icon { background: linear-gradient(135deg, var(--red-50), var(--red-100)); fill: var(--red-500); }
+    .vital-label { font-size: .7rem; font-weight: 600; color: var(--gray-400); text-transform: uppercase; margin-bottom: 6px; }
+    .vital-value { font-size: 1.35rem; font-weight: 800; color: var(--gray-900); }
+
+    .analytics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
+    .analytic-card { background: var(--white); border-radius: var(--radius-lg); padding: 14px 10px; box-shadow: var(--shadow-sm); text-align: center; border: 1px solid var(--gray-100); }
+    .an-value { font-size: 1.15rem; font-weight: 800; color: var(--blue-700); margin-bottom: 4px; }
+    .an-label { font-size: .65rem; font-weight: 600; color: var(--gray-500); text-transform: uppercase; }
+    
+    .info-card { background: var(--white); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 24px; box-shadow: var(--shadow-md); }
+    .info-row { display: flex; justify-content: space-between; padding: 8px 0; }
+    .info-row + .info-row { border-top: 1px solid var(--gray-100); }
+    .info-row-label { font-size: .78rem; font-weight: 500; color: var(--gray-500); }
+    .info-row-value { font-size: .82rem; font-weight: 700; color: var(--gray-800); }
+    
+    .btn-chatbot { width: 100%; height: 50px; margin-top: 12px; border: 2px solid var(--blue-200); border-radius: var(--radius); background: var(--white); color: var(--blue-600); display: flex; align-items: center; justify-content: center; gap: 9px; cursor: pointer; transition: all var(--transition); font-weight: 700; }
+    .btn-chatbot:hover { background: var(--blue-600); border-color: var(--blue-600); color: var(--white); transform: translateY(-2px); }
+    .btn-chatbot svg { width: 18px; height: 18px; fill: var(--blue-500); }
+    .btn-chatbot:hover svg { fill: var(--white); }
+
+    /* ===== Add Session ===== */
+    #page-add-session { padding: 24px 20px 40px; }
+    .form-card { background: var(--white); border-radius: var(--radius-xl); padding: 28px 24px 32px; box-shadow: var(--shadow-lg); transition: opacity 0.4s; }
+    .page-title { font-size: 1.3rem; font-weight: 800; color: var(--gray-900); }
+    .divider { height: 1px; background: var(--gray-100); margin: 22px 0; }
+    .form-group { margin-bottom: 18px; }
+    input.with-unit { padding-right: 56px; }
+    .input-unit { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: .78rem; font-weight: 600; color: var(--gray-400); }
+    
+    .symptom-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--gray-50); border: 2px solid var(--gray-200); border-radius: var(--radius); cursor: pointer; margin-bottom: 10px; transition: all var(--transition); }
+    .symptom-item.checked { border-color: var(--blue-500); background: var(--blue-50); }
+    .check-box { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--gray-300); display: flex; align-items: center; justify-content: center; transition: all var(--transition); }
+    .symptom-item.checked .check-box { background: var(--blue-500); border-color: var(--blue-500); }
+    .check-box svg { width: 14px; height: 14px; fill: var(--white); opacity: 0; transform: scale(0); transition: all var(--transition); }
+    .symptom-item.checked .check-box svg { opacity: 1; transform: scale(1); }
+    .symptom-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+    .symptom-icon svg { width: 18px; height: 18px; }
+    .symptom-name { font-size: .88rem; font-weight: 600; color: var(--gray-800); }
+
+    /* Result Section */
+    .result-section { margin-top: 20px; display: none; }
+    .result-section.show { display: block; animation: pageIn 0.5s var(--transition) both;}
+    .result-card { background: var(--white); border-radius: var(--radius-xl); padding: 24px; text-align: center; margin-bottom: 16px; box-shadow: var(--shadow-lg); }
+    .result-score-status { font-size: 1.6rem; font-weight: 800; }
+    .result-score-status.good { color: #16A34A; } .result-score-status.moderate { color: #D97706; } .result-score-status.poor { color: #DC2626; }
+    .alert-card { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--radius-lg); border-left: 4px solid; margin-bottom: 12px; }
+    .alert-card.warning { background: #FFFBEB; border-color: #F59E0B; }
+    .alert-card.danger { background: #FEF2F2; border-color: #EF4444; }
+    .alert-card.info { background: #EFF6FF; border-color: #3B82F6; }
+    .alert-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+    .alert-card.warning .alert-icon { background: #FDE68A; fill: #D97706; }
+    .alert-card.danger .alert-icon { background: #FECACA; fill: #DC2626; }
+    .alert-card.info .alert-icon { background: #BFDBFE; fill: #2563EB; }
+    .alert-title { font-size: .82rem; font-weight: 700; color: var(--gray-800); }
+    
+    /* ===== Chatbot ===== */
+    #page-chatbot { height: 100vh; overflow: hidden; }
+    .chat-top-bar { padding: 20px; flex-shrink: 0; display: flex; align-items: center; gap: 14px; }
+    .messages { flex: 1; overflow-y: auto; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth; }
+    .bubble-row { display: flex; gap: 10px; align-items: flex-end; animation: pageIn .3s var(--transition); }
+    .bubble-row.bot { flex-direction: row; } .bubble-row.user { flex-direction: row-reverse; }
+    .bubble { max-width: 78%; padding: 12px 16px; border-radius: 18px; font-size: .875rem; line-height: 1.5; }
+    .bubble.bot { background: var(--white); border-bottom-left-radius: 6px; box-shadow: var(--shadow-sm); }
+    .bubble.user { background: linear-gradient(135deg, var(--blue-600), var(--blue-700)); color: var(--white); border-bottom-right-radius: 6px; }
+    .chips-wrap { padding: 0 20px 12px; overflow-x: auto; display: flex; gap: 8px; flex-shrink: 0; }
+    .chip { padding: 8px 14px; border-radius: 20px; border: 1.5px solid var(--blue-200); background: var(--white); color: var(--blue-600); cursor: pointer; white-space: nowrap; font-size: 0.75rem; font-weight: 600; }
+    .input-bar { padding: 12px 20px 24px; display: flex; gap: 10px; flex-shrink: 0; }
+    .chat-input { flex: 1; height: 50px; border-radius: 25px; outline: none; padding: 0 18px; }
+    .btn-send { width: 50px; height: 50px; border-radius: 50%; background: var(--blue-600); border: none; fill: var(--white); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;}
+    
+    /* ===== History ===== */
+    #page-history { padding: 24px 20px 40px; }
+    .history-card { background: var(--white); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 8px; border-left: 4px solid var(--gray-200); }
+    .history-card.score-good { border-left-color: var(--green-500); }
+    .history-card.score-moderate { border-left-color: var(--amber-500); }
+    .history-card.score-poor { border-left-color: var(--red-500); }
+    .history-card-header { display: flex; justify-content: space-between; align-items: center; }
+    .history-date { font-size: .85rem; font-weight: 700; color: var(--gray-900); }
+    .history-score { font-size: .75rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; text-transform: uppercase; }
+    .history-score.good { background: var(--green-50); color: var(--green-600); }
+    .history-score.moderate { background: var(--amber-50); color: var(--amber-600); }
+    .history-score.poor { background: var(--red-50); color: var(--red-600); }
+    .history-card-body { display: flex; justify-content: space-between; margin-top: 4px; }
+    .history-stat { font-size: .75rem; color: var(--gray-600); font-weight:500; }
+    .history-empty { text-align: center; color: var(--gray-400); margin-top: 40px; font-size: .9rem; font-weight:500; }
+
+    /* ===== Bottom Nav ===== */
+    .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 75px; background: var(--white); box-shadow: 0 -4px 20px rgba(0,0,0,0.06); display: flex; align-items: center; justify-content: space-around; padding-bottom: env(safe-area-inset-bottom); z-index: 100; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--gray-400); cursor: pointer; transition: color var(--transition); flex: 1; height: 100%; text-decoration: none; }
+    .nav-item svg { width: 22px; height: 22px; fill: currentColor; transition: transform var(--transition); }
+    .nav-item.active { color: var(--blue-600); }
+    .nav-item.active svg { transform: translateY(-3px); }
+    .nav-item-label { font-size: 0.65rem; font-weight: 700; }
+    
+    /* ===== Chart ===== */
+    .chart-card { background: var(--white); border-radius: var(--radius-lg); padding: 16px 20px 28px; margin-bottom: 24px; box-shadow: var(--shadow-sm); display:none; }
+    .chart-svg { width: 100%; height: 120px; overflow: visible; }
+    .chart-line { fill: none; stroke: var(--blue-500); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-point { fill: var(--white); stroke: var(--blue-600); stroke-width: 2; cursor: pointer; transition: r 0.2s; }
+    .chart-point:hover { r: 5; }
+    .chart-label { font-size: 0.6rem; fill: var(--gray-400); font-weight: 600; text-anchor: middle; }
+    .chart-title { font-size: 0.85rem; font-weight: 700; color: var(--gray-800); margin-bottom: 24px; }
+
+    .page { padding-bottom: 90px !important; }
+  </style>
+</head>
+<body>
+
+  <div class="app" id="app">
+
+    <!-- ===== ONBOARDING ===== -->
+    <section class="page" id="page-onboarding">
+      <div style="margin: auto; width: 100%; max-width: 420px; padding: 20px;">
+        <div class="card">
+          <div class="header">
+            <div class="logo">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+            </div>
+            <h1>Welcome to DialyCare</h1>
+            <p>Let's personalize your tracking experience</p>
+          </div>
+
+          <form id="onboarding-form" novalidate>
+            <div class="form-group" id="name-group">
+              <label>Full Name</label>
+              <div class="input-wrapper">
+                <input type="text" id="name-input" placeholder="Enter full name" />
+                <svg class="input-icon" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.86-2.16 4.86-4.86S14.7 2.28 12 2.28 7.14 4.44 7.14 7.14 9.3 12 12 12zm0 2.43c-3.24 0-9.72 1.62-9.72 4.86v1.22c0 .67.54 1.21 1.22 1.21h17.01c.67 0 1.21-.54 1.21-1.21V19.3c0-3.24-6.48-4.86-9.72-4.86z"/></svg>
+              </div>
+              <div class="error-msg">Required</div>
+            </div>
+
+            <div class="form-group" id="type-group">
+              <label>Dialysis Type</label>
+              <div class="input-wrapper">
+                <select id="type-select">
+                  <option value="" disabled selected>Select type…</option>
+                  <option value="hemodialysis">Hemodialysis</option>
+                  <option value="peritoneal">Peritoneal Dialysis</option>
+                </select>
+                <svg class="input-icon" viewBox="0 0 24 24"><path d="M17.66 8L12 2.35 6.34 8A8.02 8.02 0 004 13.64c0 2 .78 4.11 2.34 5.67a7.99 7.99 0 0011.32 0c1.56-1.56 2.34-3.67 2.34-5.67C20 10.78 19.22 9.56 17.66 8zM6 14c.01-2 .62-3.27 1.76-4.4L12 5.27l4.24 4.38C17.38 10.77 17.99 12 18 14H6z"/></svg>
+              </div>
+              <div class="error-msg">Required</div>
+            </div>
+
+            <div class="form-group">
+              <label>Frequency Per Week</label>
+              <div class="freq-grid">
+                <button type="button" class="grid-btn" data-value="1"><span class="num">1</span></button>
+                <button type="button" class="grid-btn" data-value="2"><span class="num">2</span></button>
+                <button type="button" class="grid-btn selected" data-value="3"><span class="num">3</span></button>
+                <button type="button" class="grid-btn" data-value="4"><span class="num">4</span></button>
+              </div>
+              <input type="hidden" id="freq-input" value="3" />
+            </div>
+
+            <button type="submit" class="btn-primary" id="btn-onboarding-submit">
+              <span class="btn-inner">Continue <svg class="arrow" viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></span>
+              <div class="spinner"></div>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DASHBOARD ===== -->
+    <section class="page" id="page-dashboard">
+      <div class="top-bar" style="margin-bottom:20px;">
+        <div class="greeting">
+          <div class="hello" id="greeting-text">Good day</div>
+          <div class="user-name" id="user-name">Patient</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="avatar" id="avatar-initials">P</div>
+          <button onclick="navigate('page-profile')" style="border:none;background:none;cursor:pointer;color:var(--blue-500);padding:5px;" title="Profile">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="section-title">Latest Dialysis Score</div>
+      <div class="score-card score-good" id="dash-score-card">
+        <div class="score-header">
+          <div class="score-label">Overall Score</div>
+          <div class="score-date" id="dash-score-date">Today</div>
+        </div>
+        <div class="score-body">
+          <div class="score-ring">
+            <svg viewBox="0 0 72 72">
+              <circle class="ring-bg" cx="36" cy="36" r="30"></circle>
+              <circle class="ring-fill" id="dash-ring-fill" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle>
+            </svg>
+            <div class="ring-value" id="dash-score-num">--</div>
+          </div>
+          <div class="score-info">
+            <div class="score-status" id="dash-score-status">No sessions</div>
+            <div class="score-detail" id="dash-score-detail">Add a session to track progress.</div>
+            <div id="dash-trend"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">Vitals</div>
+      <div class="vitals-row">
+        <div class="vital-card weight">
+          <div class="vital-icon"><svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7zm-1-11h2v4h3l-4 4-4-4h3V8z"/></svg></div>
+          <div class="vital-label">Weight</div>
+          <div class="vital-value" id="dash-weight">-- <span style="font-size:0.75rem;">kg</span></div>
+        </div>
+        <div class="vital-card bp">
+          <div class="vital-icon"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.27 2 8.5 2 5.41 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.08C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.41 22 8.5c0 3.77-3.4 6.86-8.55 11.53L12 21.35z"/></svg></div>
+          <div class="vital-label">Fluid Removed</div>
+          <div class="vital-value" id="dash-fluid">-- <span style="font-size:0.75rem;">kg</span></div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-row"><span class="info-row-label">Dialysis Type</span><span class="info-row-value" id="dash-type">—</span></div>
+        <div class="info-row"><span class="info-row-label">Frequency</span><span class="info-row-value" id="dash-freq">—</span></div>
+      </div>
+
+      <div class="section-title">Analytics</div>
+      <div class="analytics-row">
+        <div class="analytic-card">
+          <div class="an-value" id="dash-an-avg-score">--</div>
+          <div class="an-label">Avg. Score</div>
+        </div>
+        <div class="analytic-card">
+          <div class="an-value" id="dash-an-total">0</div>
+          <div class="an-label">Sessions</div>
+        </div>
+        <div class="analytic-card">
+          <div class="an-value" id="dash-an-avg-fluid">--</div>
+          <div class="an-label">Avg. Fluid</div>
+        </div>
+      </div>
+
+      <div class="chart-card" id="dash-chart-card">
+        <div class="chart-title">Recent Score Trend</div>
+        <svg class="chart-svg" id="dash-chart-svg" viewBox="0 0 100 50" preserveAspectRatio="none"></svg>
+      </div>
+
+    </section>
+
+    <!-- ===== HISTORY ===== -->
+    <section class="page" id="page-history">
+      <div class="top-bar">
+        <button class="btn-back" onclick="navigate('page-dashboard')">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <h1 class="page-title" style="flex:1; text-align:center;">History</h1>
+        <div style="width:42px;"></div>
+      </div>
+      <div id="history-container"></div>
+    </section>
+
+    <!-- ===== ADD SESSION ===== -->
+    <section class="page" id="page-add-session">
+      <div class="top-bar">
+        <button class="btn-back" onclick="navigate('page-dashboard')">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <h1 class="page-title">Add Session</h1>
+      </div>
+
+      <div class="form-card" id="add-form-card">
+        <form id="session-form">
+          <div class="form-group"><label>Pre-Dialysis Weight</label>
+            <div class="input-wrapper">
+              <input type="number" id="pre-weight" class="with-unit" step="0.1" required/>
+              <span class="input-unit">kg</span>
+            </div>
+          </div>
+          <div class="form-group"><label>Post-Dialysis Weight</label>
+            <div class="input-wrapper">
+              <input type="number" id="post-weight" class="with-unit" step="0.1" required/>
+              <span class="input-unit">kg</span>
+            </div>
+          </div>
+          <div class="form-group"><label>Duration (Hours)</label>
+            <div class="duration-grid">
+              <button type="button" class="grid-btn dur-btn" data-value="2"><span class="num">2</span></button>
+              <button type="button" class="grid-btn dur-btn" data-value="3"><span class="num">3</span></button>
+              <button type="button" class="grid-btn dur-btn selected" data-value="4"><span class="num">4</span></button>
+              <button type="button" class="grid-btn dur-btn" data-value="5"><span class="num">5</span></button>
+            </div>
+            <input type="hidden" id="duration-input" value="4"/>
+          </div>
+          <button type="submit" class="btn-primary" id="btn-save-session">
+            <span class="btn-inner">Save Session</span>
+            <div class="spinner"></div>
+          </button>
+        </form>
+      </div>
+
+      <div class="result-section" id="result-section">
+        <div class="result-card">
+          <div class="score-label">Session Score</div>
+          <div class="result-score-status" id="res-status">—</div>
+          <div class="score-detail" id="res-meta"></div>
+        </div>
+        <div id="alert-list"></div>
+        <button class="btn-chatbot" style="margin-top:20px;" onclick="navigate('page-dashboard')">Back to Dashboard</button>
+      </div>
+    </section>
+
+    <!-- ===== CHATBOT ===== -->
+    <section class="page" id="page-chatbot">
+      <div class="chat-top-bar">
+        <button class="btn-back" onclick="navigate('page-dashboard')">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div><h1 style="font-size:1.15rem; font-weight:800;">DialyCare Assistant</h1></div>
+      </div>
+      <div class="messages" id="chat-messages">
+        <div class="bubble-row bot">
+          <div class="bubble bot">👋 Hi! Ask me about dialysis or diet.</div>
+        </div>
+      </div>
+      <div class="chips-wrap">
+        <button class="chip" onclick="sendChat('What is hemodialysis?')">Hemodialysis</button>
+        <button class="chip" onclick="sendChat('What is peritoneal dialysis?')">Peritoneal</button>
+        <button class="chip" onclick="sendChat('Fluid limits')">Fluid limit</button>
+      </div>
+      <div class="input-bar">
+        <input type="text" id="chat-input" class="chat-input" placeholder="Ask a question..." />
+        <button class="btn-send" onclick="sendChat(document.getElementById('chat-input').value)">
+          <svg viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== PROFILE ===== -->
+    <section class="page" id="page-profile">
+      <div class="top-bar">
+        <h1 class="page-title" style="flex:1;">Profile Settings</h1>
+        <button onclick="logout()" style="border:none;background:none;cursor:pointer;color:var(--red-500);font-weight:700;font-size:0.85rem">Log Out</button>
+      </div>
+
+      <div class="form-card" style="margin:20px;">
+        <form id="profile-form" novalidate>
+          <div class="form-group" style="margin-bottom:20px;">
+            <label>Full Name</label>
+            <div class="input-wrapper">
+              <input type="text" id="prof-name" required />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:20px;">
+            <label>Dialysis Type</label>
+            <div class="input-wrapper">
+              <select id="prof-type" required>
+                <option value="hemodialysis">Hemodialysis</option>
+                <option value="peritoneal">Peritoneal Dialysis</option>
+              </select>
+              <svg class="input-icon" viewBox="0 0 24 24"><path d="M17.66 8L12 2.35 6.34 8A8.02 8.02 0 004 13.64c0 2 .78 4.11 2.34 5.67a7.99 7.99 0 0011.32 0c1.56-1.56 2.34-3.67 2.34-5.67C20 10.78 19.22 9.56 17.66 8zM6 14c.01-2 .62-3.27 1.76-4.4L12 5.27l4.24 4.38C17.38 10.77 17.99 12 18 14H6z"/></svg>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:24px;">
+            <label>Frequency Per Week</label>
+            <div class="freq-grid" id="prof-freq-grid">
+              <button type="button" class="grid-btn" data-value="1"><span class="num">1</span></button>
+              <button type="button" class="grid-btn" data-value="2"><span class="num">2</span></button>
+              <button type="button" class="grid-btn" data-value="3"><span class="num">3</span></button>
+              <button type="button" class="grid-btn" data-value="4"><span class="num">4</span></button>
+            </div>
+            <input type="hidden" id="prof-freq" value="3" />
+          </div>
+          <button type="submit" class="btn-primary" id="btn-save-profile">
+            <span class="btn-inner">Save Changes</span>
+            <div class="spinner"></div>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Bottom Navigation Layer -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <a href="javascript:navigate('page-dashboard')" class="nav-item nav-link-dashboard active">
+        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span class="nav-item-label">Home</span>
+      </a>
+      <a href="javascript:navigate('page-add-session')" class="nav-item nav-link-add-session">
+        <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        <span class="nav-item-label">Add</span>
+      </a>
+      <a href="javascript:navigate('page-history')" class="nav-item nav-link-history">
+        <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+        <span class="nav-item-label">History</span>
+      </a>
+      <a href="javascript:navigate('page-chatbot')" class="nav-item nav-link-chatbot">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+        <span class="nav-item-label">Chat</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    // ===== SPA ROUTER =====
+    let historyStack = [];
+
+    function navigate(pageId) {
+      const currentPageId = historyStack[historyStack.length - 1];
+      const pages = document.querySelectorAll('.page');
+      
+      let isBack = false;
+      if (historyStack.length > 1 && historyStack[historyStack.length - 2] === pageId) {
+        isBack = true;
+        historyStack.pop();
+      } else if (currentPageId !== pageId) {
+        historyStack.push(pageId);
+      }
+
+      pages.forEach(p => {
+        p.classList.remove('active', 'slide-in-right', 'slide-out-left', 'slide-in-left', 'slide-out-right');
+      });
+
+      const next = document.getElementById(pageId);
+      
+      if (currentPageId && currentPageId !== pageId) {
+        const curr = document.getElementById(currentPageId);
+        curr.classList.add('active'); // keep it visible for transition
+        if (isBack) {
+          curr.classList.add('slide-out-right');
+          next.classList.add('slide-in-left');
+        } else {
+          curr.classList.add('slide-out-left');
+          next.classList.add('slide-in-right');
+        }
+      } else {
+        next.classList.add('active');
+      }
+      
+      if (pageId === 'page-dashboard') loadDashboard();
+      if (pageId === 'page-add-session') resetAddSession();
+      if (pageId === 'page-history') loadHistory();
+      if (pageId === 'page-profile') loadProfile();
+      
+      // Update nav active states
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const activeNav = document.querySelector(`.nav-link-${pageId.replace('page-','')}`);
+      if(activeNav) activeNav.classList.add('active');
+
+      // Hide nav bar natively on onboarding
+      const navDisplay = pageId === 'page-onboarding' ? 'none' : 'flex';
+      const bNav = document.getElementById('bottom-nav');
+      if (bNav) bNav.style.display = navDisplay;
+      
+      setTimeout(() => {
+        pages.forEach(p => {
+          if (p.id !== pageId) p.classList.remove('active', 'slide-out-right', 'slide-out-left');
+        });
+      }, 400); // 400ms matches CSS animation length
+    }
+
+    // ===== INIT =====
+    const userStr = localStorage.getItem('dc_user');
+    if (!userStr) {
+      navigate('page-onboarding');
+    } else {
+      navigate('page-dashboard');
+    }
+
+    // ===== ONBOARDING =====
+    document.querySelectorAll('.freq-grid .grid-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        document.querySelectorAll('.freq-grid .grid-btn').forEach(b => b.classList.remove('selected'));
+        e.currentTarget.classList.add('selected');
+        document.getElementById('freq-input').value = e.currentTarget.dataset.value;
+      });
+    });
+
+    document.getElementById('onboarding-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('name-input').value;
+      const type = document.getElementById('type-select').value;
+      if (!name || !type) return alert("Please fill all required fields");
+      
+      const btn = document.getElementById('btn-onboarding-submit');
+      btn.classList.add('loading');
+      
+      localStorage.setItem('dc_user', JSON.stringify({
+        name, type, freq: document.getElementById('freq-input').value
+      }));
+
+      setTimeout(() => {
+        btn.classList.remove('loading');
+        // Reset nav bar visibility just in case
+        document.getElementById('bottom-nav').style.display = 'flex';
+        historyStack = []; // clear history when logging in
+        navigate('page-dashboard');
+      }, 1000);
+    });
+
+    // ===== PROFILE EDIT =====
+    function loadProfile() {
+      const user = JSON.parse(localStorage.getItem('dc_user') || '{}');
+      if(user.name) document.getElementById('prof-name').value = user.name;
+      if(user.type) document.getElementById('prof-type').value = user.type;
+      if(user.freq) {
+        document.getElementById('prof-freq').value = user.freq;
+        document.querySelectorAll('#prof-freq-grid .grid-btn').forEach(b => {
+          if(b.dataset.value === String(user.freq)) b.classList.add('selected');
+          else b.classList.remove('selected');
+        });
+      }
+    }
+
+    document.querySelectorAll('#prof-freq-grid .grid-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        document.querySelectorAll('#prof-freq-grid .grid-btn').forEach(b => b.classList.remove('selected'));
+        e.currentTarget.classList.add('selected');
+        document.getElementById('prof-freq').value = e.currentTarget.dataset.value;
+      });
+    });
+
+    document.getElementById('profile-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const user = JSON.parse(localStorage.getItem('dc_user') || '{}');
+      user.name = document.getElementById('prof-name').value;
+      user.type = document.getElementById('prof-type').value;
+      user.freq = document.getElementById('prof-freq').value;
+      localStorage.setItem('dc_user', JSON.stringify(user));
+
+      const btn = document.getElementById('btn-save-profile');
+      btn.classList.add('loading');
+      setTimeout(() => {
+        btn.classList.remove('loading');
+        navigate('page-dashboard');
+      }, 600);
+    });
+
+    // ===== DASHBOARD =====
+    function loadDashboard() {
+      const user = JSON.parse(localStorage.getItem('dc_user') || '{}');
+      const sessions = JSON.parse(localStorage.getItem('dc_sessions') || '[]');
+      
+      if (user.name) {
+        document.getElementById('user-name').textContent = user.name.split(' ')[0];
+        document.getElementById('avatar-initials').textContent = user.name[0].toUpperCase();
+        document.getElementById('dash-type').textContent = user.type;
+        document.getElementById('dash-freq').textContent = user.freq + 'x / week';
+      }
+
+      if (sessions.length > 0) {
+        const last = sessions[sessions.length - 1];
+        
+        // Update vitals
+        document.getElementById('dash-weight').innerHTML = last.postWeight + ' <span style="font-size:0.75rem;">kg</span>';
+        document.getElementById('dash-fluid').innerHTML = last.fluid + ' <span style="font-size:0.75rem;">kg</span>';
+        
+        // Update score
+        const card = document.getElementById('dash-score-card');
+        card.className = 'score-card score-' + last.scoreStat.toLowerCase();
+        
+        document.getElementById('dash-score-num').textContent = last.score;
+        document.getElementById('dash-score-status').textContent = last.scoreStat;
+        
+        const off = 188.5 - (last.score / 100) * 188.5;
+        setTimeout(() => { document.getElementById('dash-ring-fill').style.strokeDashoffset = off; }, 300);
+
+        // Trend analysis (compare last 2 sessions)
+        const trendEl = document.getElementById('dash-trend');
+        if (sessions.length >= 2) {
+          const prev = sessions[sessions.length - 2];
+          if (last.score > prev.score) {
+            trendEl.innerHTML = '<span class="trend-pill up">▲ Improving trend</span>';
+          } else if (last.score < prev.score) {
+            trendEl.innerHTML = '<span class="trend-pill down">▼ Declining trend</span>';
+          } else {
+            trendEl.innerHTML = '<span class="trend-pill flat">➔ No change</span>';
+          }
+        } else {
+          trendEl.innerHTML = '';
+        }
+
+        // Update Analytics
+        const total = sessions.length;
+        const avgScore = Math.round(sessions.reduce((sum, s) => sum + s.score, 0) / total);
+        const avgFluid = (sessions.reduce((sum, s) => sum + s.fluid, 0) / total).toFixed(1);
+        
+        document.getElementById('dash-an-total').textContent = total;
+        document.getElementById('dash-an-avg-score').textContent = avgScore;
+        document.getElementById('dash-an-avg-fluid').textContent = avgFluid + 'kg';
+
+        // Chart Render (Last 5)
+        if (sessions.length >= 2) {
+          document.getElementById('dash-chart-card').style.display = 'block';
+          const recent = sessions.slice(-5);
+          const svg = document.getElementById('dash-chart-svg');
+          
+          let pts = [], labels = [], circles = [];
+          const w = 100, h = 50, maxS = 100;
+          
+          recent.forEach((s, i) => {
+            const x = recent.length === 1 ? 50 : (i / (recent.length - 1)) * w;
+            const y = h - ((s.score / maxS) * h);
+            pts.push(`${x},${y}`);
+            
+            // X-axis label (date summary)
+            const d = new Date(s.date);
+            const lText = d.getDate() + ' ' + d.toLocaleString('en-US',{month:'short'});
+            // Offset text on extreme edges to prevent cutting off
+            const tAnchor = (i === 0) ? 'start' : (i === recent.length - 1) ? 'end' : 'middle';
+            labels.push(`<text x="${x}" y="${h + 16}" class="chart-label" text-anchor="${tAnchor}">${lText}</text>`);
+            circles.push(`<circle cx="${x}" cy="${y}" r="3" class="chart-point"><title>${s.score}</title></circle>`);
+          });
+          
+          svg.innerHTML = `
+            <polyline points="${pts.join(' ')}" class="chart-line" />
+            ${circles.join('')}
+            ${labels.join('')}
+          `;
+        } else {
+          document.getElementById('dash-chart-card').style.display = 'none';
+        }
+      }
+    }
+
+    // ===== HISTORY =====
+    function loadHistory() {
+      const container = document.getElementById('history-container');
+      const sessions = JSON.parse(localStorage.getItem('dc_sessions') || '[]');
+      
+      if (sessions.length === 0) {
+        container.innerHTML = '<div class="history-empty">No sessions recorded yet.</div>';
+        return;
+      }
+
+      // Sort newest first
+      sessions.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      let html = '';
+      sessions.forEach(s => {
+        // Use stored formatted string, or fall back for older sessions
+        let dateStr = s.dateTime;
+        if (!dateStr) {
+          const d = new Date(s.date);
+          const dd = String(d.getDate()).padStart(2, '0');
+          const mmm = d.toLocaleString('en-US', { month: 'short' });
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mi = String(d.getMinutes()).padStart(2, '0');
+          dateStr = `${dd} ${mmm}, ${hh}:${mi}`;
+        }
+        
+        html += `
+          <div class="history-card score-${s.scoreStat.toLowerCase()}">
+            <div class="history-card-header">
+              <span class="history-date">${dateStr}</span>
+              <span class="history-score ${s.scoreStat.toLowerCase()}">${s.score} - ${s.scoreStat}</span>
+            </div>
+            <div class="history-card-body">
+              <span class="history-stat">💧 Removed: ${s.fluid} kg</span>
+              <span class="history-stat">⏱️ Duration: ${s.duration} hrs</span>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    // ===== ADD SESSION =====
+    document.querySelectorAll('.dur-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('selected'));
+        e.currentTarget.classList.add('selected');
+        document.getElementById('duration-input').value = e.currentTarget.dataset.value;
+      });
+    });
+
+    function resetAddSession() {
+      document.getElementById('session-form').reset();
+      document.getElementById('add-form-card').style.opacity = '1';
+      document.getElementById('add-form-card').style.pointerEvents = 'auto';
+      document.getElementById('result-section').classList.remove('show');
+    }
+
+    document.getElementById('session-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const pre = parseFloat(document.getElementById('pre-weight').value);
+      const post = parseFloat(document.getElementById('post-weight').value);
+      const dur = parseInt(document.getElementById('duration-input').value, 10);
+      
+      if (!pre || !post) return;
+      
+      const btn = document.getElementById('btn-save-session');
+      btn.classList.add('loading');
+
+      setTimeout(() => {
+        btn.classList.remove('loading');
+        const diff = +(pre - post).toFixed(1);
+        
+        let score = 0;
+        if (dur >= 4) {
+          score += 40;
+        }
+        if (diff >= 1 && diff <= 3) {
+          score += 40;
+        } else if (diff < 1 || diff > 3) {
+          score -= 20;
+        }
+        
+        // Clamp score between 0 and 100
+        score = Math.max(0, Math.min(100, score));
+        
+        // Classify
+        let stat = 'Poor';
+        if (score >= 80) stat = 'Good';
+        else if (score >= 50) stat = 'Moderate';
+
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mmm = now.toLocaleString('en-US', { month: 'short' });
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mi = String(now.getMinutes()).padStart(2, '0');
+        const formatted = `${dd} ${mmm}, ${hh}:${mi}`;
+
+        const session = { 
+          date: now.toISOString(),
+          dateTime: formatted,
+          preWeight: pre, 
+          postWeight: post, 
+          fluid: diff, 
+          duration: dur, 
+          scoreStat: stat, 
+          score: score 
+        };
+        const sessions = JSON.parse(localStorage.getItem('dc_sessions') || '[]');
+        sessions.push(session);
+        localStorage.setItem('dc_sessions', JSON.stringify(sessions));
+
+        // Result presentation
+        document.getElementById('add-form-card').style.opacity = '0.5';
+        document.getElementById('add-form-card').style.pointerEvents = 'none';
+        
+        document.getElementById('res-status').textContent = stat;
+        document.getElementById('res-status').className = 'result-score-status ' + stat.toLowerCase();
+        
+        let alertsHTML = '';
+        if (diff > 3.5) {
+          alertsHTML += `<div class="alert-card danger"><div class="alert-icon"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21z"/></svg></div><div class="alert-title">Risk of low BP and cramps</div></div>`;
+        } else if (diff > 3) {
+          alertsHTML += `<div class="alert-card warning"><div class="alert-icon"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21z"/></svg></div><div class="alert-title">High Fluid Removal</div></div>`;
+        }
+
+        if (diff < 0.8) {
+          alertsHTML += `<div class="alert-card warning"><div class="alert-icon"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21z"/></svg></div><div class="alert-title">Dialysis may be insufficient</div></div>`;
+        } else if (diff >= 0.8 && diff < 1) {
+          alertsHTML += `<div class="alert-card info"><div class="alert-icon"><svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></div><div class="alert-title">Low Fluid Removal</div></div>`;
+        }
+
+        // Check for repeated poor performance
+        const recentSessions = sessions.slice(-3);
+        const poorCount = recentSessions.filter(s => s.scoreStat === 'Poor').length;
+        if (recentSessions.length === 3 && poorCount === 3) {
+          alertsHTML += `<div class="alert-card danger"><div class="alert-icon"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21z"/></svg></div><div class="alert-title">Repeated poor performance, consult doctor</div></div>`;
+        }
+
+        document.getElementById('alert-list').innerHTML = alertsHTML;
+        
+        document.getElementById('result-section').classList.add('show');
+      }, 800);
+    });
+
+    // ===== LOGOUT ======
+    function logout() {
+      localStorage.removeItem('dc_user');
+      localStorage.removeItem('dc_sessions');
+      document.getElementById('onboarding-form').reset();
+      navigate('page-onboarding');
+    }
+
+    // ===== CHATBOT ======
+    const KB = [
+      { keywords: ['what is dialysis', 'dialysis mean', 'how does dialysis work', 'explain dialysis'], answer: '🫀 <strong>Dialysis</strong> is a treatment that performs the job of healthy kidneys — filtering waste, excess salt, and fluid from your blood.<br><br>It is typically needed when kidney function drops below 10–15% of normal.' },
+      { keywords: ['hemodialysis', 'hemo dialysis', 'blood dialysis'], answer: '💉 <strong>Hemodialysis (HD)</strong> uses a dialysis machine and a special filter (dialyzer) to clean your blood.<br><br>• Usually 3 sessions per week<br>• Each session: 3–5 hours<br>• Done at clinic or home' },
+      { keywords: ['peritoneal dialysis', 'pd dialysis', 'stomach dialysis'], answer: '🌡️ <strong>Peritoneal Dialysis (PD)</strong> uses the lining of your abdomen as a natural filter.<br><br>• Done at home<br>• More flexible schedule' },
+      { keywords: ['fluid removal', 'weight removal', 'water removed', 'fluid limit'], answer: '💧 <strong>Fluid removal</strong> (ultrafiltration) is the process of removing excess fluid. Ideal removal is typically <strong>1–3 kg per session</strong>.<br><br>Excess fluid causes swelling, breathlessness, and heart strain. Most patients are limited to <strong>500–1000 ml/day</strong>.' },
+      { keywords: ['symptoms', 'side effects', 'after dialysis', 'feel during dialysis'], answer: '🩺 <strong>Common dialysis symptoms</strong> include:<br><br>• <strong>Fatigue</strong> — normal after sessions<br>• <strong>Dizziness</strong> — may signal low blood pressure<br>• <strong>Muscle cramps</strong> — often from rapid fluid removal<br><br>Always report persistent symptoms to your care team.' },
+      { keywords: ['diet', 'food advice', 'what to eat', 'diet tips', 'avoid', 'foods to avoid'], answer: '🥗 <strong>Diet tips during dialysis:</strong><br><br>• Limit <strong>potassium</strong> (bananas, tomatoes, potatoes)<br>• Limit <strong>phosphorus</strong> (dairy, nuts, cola drinks)<br>• Control <strong>sodium</strong> (salt, processed food)<br>• Eat adequate <strong>protein</strong> (eggs, fish, lean meat)' },
+      { keywords: ['blood pressure', 'bp', 'low bp', 'high bp'], answer: '❤️ <strong>Blood pressure</strong> management is critical.<br><br>• <strong>Low BP</strong> during sessions can cause dizziness and cramps.<br>• <strong>High BP</strong> between sessions usually means too much fluid or salt.<br>Target: usually below <strong>140/90 mmHg</strong> before dialysis.' }
+    ];
+    
+    function getBotResponse(text) {
+      const lower = text.toLowerCase().trim();
+
+      // Performance-aware response
+      if (['my performance', 'how am i doing', 'my score', 'my results', 'performance', 'am i doing well', 'how is my dialysis'].some(kw => lower.includes(kw))) {
+        const sessions = JSON.parse(localStorage.getItem('dc_sessions') || '[]');
+        if (sessions.length === 0) {
+          return '📊 No sessions recorded yet. Add a session first so I can analyse your performance!';
+        }
+        const avg = Math.round(sessions.reduce((s, x) => s + x.score, 0) / sessions.length);
+        if (avg >= 80) {
+          return `📈 <strong>Your dialysis performance is good!</strong><br><br>Your average score is <strong>${avg}</strong>. Keep up the great work and stick to your treatment schedule.<br><br><em>Always consult your doctor for personalised advice.</em>`;
+        } else if (avg >= 55) {
+          return `📊 <strong>You may need some improvement.</strong><br><br>Your average score is <strong>${avg}</strong>. Try to ensure full session durations and monitor your fluid intake.<br><br><em>Discuss with your care team if this persists.</em>`;
+        } else {
+          return `⚠️ <strong>Consider consulting your doctor.</strong><br><br>Your average score is <strong>${avg}</strong>, which is in the poor range. Please speak with your nephrologist to review your treatment plan.<br><br><em>This app does not replace professional medical advice.</em>`;
+        }
+      }
+
+      for (const entry of KB) {
+        if (entry.keywords.some(kw => lower.includes(kw))) {
+          return entry.answer;
+        }
+      }
+      return '🤔 I\'m not sure about that. Try asking about <strong>my performance</strong>, <strong>dialysis basics</strong>, <strong>diet</strong>, <strong>fluid limits</strong>, <strong>symptoms</strong>, or <strong>blood pressure</strong>.<br><br><em>Remember: always consult your doctor for personalised medical advice.</em>';
+    }
+
+    function sendChat(text) {
+      if(!text.trim()) return;
+      const msgs = document.getElementById('chat-messages');
+      msgs.innerHTML += `<div class="bubble-row user"><div class="bubble user">${text}</div></div>`;
+      document.getElementById('chat-input').value = '';
+      msgs.scrollTop = msgs.scrollHeight;
+      
+      const typingId = 'typing-' + Date.now();
+      msgs.innerHTML += `<div class="bubble-row bot" id="${typingId}"><div class="bubble bot" style="color:var(--gray-400);font-weight:bold;">...</div></div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+      
+      setTimeout(() => {
+        const tEl = document.getElementById(typingId);
+        if(tEl) tEl.remove();
+        msgs.innerHTML += `<div class="bubble-row bot"><div class="bubble bot">${getBotResponse(text)}</div></div>`;
+        msgs.scrollTop = msgs.scrollHeight;
+      }, 700 + Math.random() * 500);
+    }
+  </script>
+</body>
+</html>
