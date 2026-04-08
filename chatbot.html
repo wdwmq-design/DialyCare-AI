@@ -473,15 +473,30 @@
     // ===== Fallback response =====
     const FALLBACK = '🤔 I\'m not sure about that. Try asking about <strong>dialysis basics</strong>, <strong>diet</strong>, <strong>fluid limits</strong>, <strong>symptoms</strong>, or <strong>blood pressure</strong>.<br><br><em>Remember: always consult your doctor for personalised medical advice.</em>';
 
-    // ===== Match query to KB =====
-    function getResponse(text) {
-      const lower = text.toLowerCase().trim();
-      for (const entry of KB) {
-        if (entry.keywords.some(kw => lower.includes(kw))) {
-          return entry.answer;
+    // ===== Get response from AI API =====
+    async function getResponse(text) {
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: text
+          })
+        });
+
+        if (!response.ok) {
+          console.error('API error:', response.status);
+          return FALLBACK;
         }
+
+        const data = await response.json();
+        return data.reply || FALLBACK;
+      } catch (error) {
+        console.error('Error fetching response:', error);
+        return FALLBACK;
       }
-      return FALLBACK;
     }
 
     // ===== DOM refs =====
@@ -517,7 +532,7 @@
     }
 
     // ===== Send =====
-    function send(text) {
+    async function send(text) {
       const trimmed = text.trim();
       if (!trimmed) return;
 
@@ -529,11 +544,10 @@
       typingRow.classList.add('show');
       scrollBottom();
 
-      // Bot reply after delay
-      setTimeout(() => {
-        typingRow.classList.remove('show');
-        addBubble(getResponse(trimmed), 'bot');
-      }, 900 + Math.random() * 400);
+      // Bot reply after API call
+      const reply = await getResponse(trimmed);
+      typingRow.classList.remove('show');
+      addBubble(reply, 'bot');
     }
 
     // ===== Event Listeners =====

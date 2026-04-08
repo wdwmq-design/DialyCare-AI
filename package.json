@@ -1,0 +1,20 @@
+{
+  "name": "dialycare-assistant",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "DialyCare Assistant - AI-powered dialysis and renal diet information",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "ai": "^6.0.0",
+    "@openrouter/ai-sdk-js": "^1.0.0"
+  },
+  "keywords": ["dialysis", "healthcare", "chatbot", "ai"],
+  "author": "",
+  "license": "MIT"
+}
